@@ -1,0 +1,41 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * NHD-2.1-480480AF-ASXP, Raspberry Pi 5. No reset GPIO (RC reset on the panel).
+ *
+ *   dtoverlay=nhd21-panel-overlay        DSI1 (CAM/DISP 1)
+ *   dtoverlay=nhd21-panel-overlay,dsi0   DSI0 (CAM/DISP 0)
+ */
+
+/ {
+    compatible = "brcm,bcm2835", "brcm,bcm2711", "brcm,bcm2712";
+
+    frag0: fragment@0 {
+        target = <&dsi1>;
+        __overlay__ {
+            status = "okay";
+            #address-cells = <1>;
+            #size-cells = <0>;
+            port {
+                dsi_out_port: endpoint {
+                    remote-endpoint = <&panel_dsi_port>;
+                };
+            };
+            nhd21: nhd21@0 {
+                compatible = "newhaven,nhd21-480480af-asxp";
+                status = "okay";
+                reg = <0>;
+                port {
+                    panel_dsi_port: endpoint {
+                        remote-endpoint = <&dsi_out_port>;
+                    };
+                };
+            };
+        };
+    };
+
+    __overrides__ {
+        dsi0 = <&frag0>, "target:0=", <&dsi0>;
+    };
+};

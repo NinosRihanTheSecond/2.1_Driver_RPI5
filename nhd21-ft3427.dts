@@ -1,0 +1,35 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * FT3427 capacitive touch on the DSI connector's I2C bus.
+ * Falls back to the ft5426 entry of the edt_ft5x06 driver.
+ *
+ *   dtoverlay=nhd21-ft3427           i2c_csi_dsi  (with DSI1)
+ *   dtoverlay=nhd21-ft3427,dsi0      i2c_csi_dsi0 (with DSI0)
+ */
+
+/ {
+	compatible = "brcm,bcm2835", "brcm,bcm2711", "brcm,bcm2712";
+
+	i2c_frag: fragment@0 {
+		target = <&i2c_csi_dsi>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+
+			panel_touchscreen: ft3427@38 {
+				compatible = "focaltech,ft3427", "focaltech,ft5426";
+				reg = <0x38>;
+				poll-interval = <10>;
+				touchscreen-size-x = <480>;
+				touchscreen-size-y = <480>;
+			};
+		};
+	};
+
+	__overrides__ {
+		dsi0 = <&i2c_frag>, "target:0=", <&i2c_csi_dsi0>;
+	};
+};
